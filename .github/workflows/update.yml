@@ -16,7 +16,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 100
     steps:
       - name: 取得程式碼
         uses: actions/checkout@v4
@@ -29,10 +29,13 @@ jobs:
       - name: 抓取標案資料
         env:
           PCC_API_TOKEN: ${{ secrets.PCC_API_TOKEN }}
+        timeout-minutes: 85
         run: python scripts/fetch_tenders.py
-        # 這一步失敗 → 後面的步驟都不會執行 → 舊資料不會被動到
+        # 腳本每抓完一個關鍵字就會存檔，而且只新增、不刪除，
+        # 所以就算這一步中途失敗或逾時，已抓到的資料仍可安全保存（見下一步的 if: always()）
 
       - name: 有變動才提交
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
