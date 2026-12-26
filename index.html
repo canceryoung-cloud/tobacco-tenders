@@ -131,10 +131,11 @@ async function init() {
     return;
   }
   showUpdated(data.generated_at);
-  if (data.failed && data.failed.length) {
+  const pr = data.progress;
+  if (pr && !pr.backfill_complete) {
     const n = $('staleNotice');
     n.style.display = '';
-    n.textContent = `提醒：上次更新時，關鍵字「${data.failed.join('、')}」暫時沒有抓完整（來源服務限速），下次自動更新會補上。`;
+    n.textContent = `歷史資料補齊中（已完成 ${(pr.done || []).length} / ${(data.keywords || []).length} 個關鍵字）。目前顯示的是已抓到的部分，來源服務有限速，補齊需要一段時間，會自動繼續。`;
   }
   all = (data.records || []).map(r => ({
     ...r,
@@ -166,7 +167,7 @@ function showUpdated(iso) {
   if (days > STALE_DAYS) {
     const n = $('staleNotice');
     n.style.display = '';
-    n.textContent = `⚠ 資料已超過 ${Math.floor(days)} 天沒有更新，自動更新可能發生問題，以下為上一次成功抓取的資料。`;
+    n.textContent = (n.textContent ? n.textContent + '　' : '') + `⚠ 資料已超過 ${Math.floor(days)} 天沒有更新，自動更新可能發生問題，以下為上一次成功抓取的資料。`;
   }
 }
 
