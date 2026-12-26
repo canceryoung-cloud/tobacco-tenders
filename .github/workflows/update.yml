@@ -2,8 +2,9 @@ name: 每日更新標案資料
 
 on:
   schedule:
-    # GitHub 使用 UTC 時間。19:00 UTC = 台灣時間隔天 03:00
-    - cron: "0 19 * * *"
+    # 每 3 小時檢查一次（GitHub 使用 UTC 時間）。
+    # 歷史資料還沒補齊時：每次接著補一段；補齊後：程式自己判斷，每天只真正更新一次，其餘時間直接結束。
+    - cron: "0 */3 * * *"
   workflow_dispatch: # 允許在 Actions 頁面手動按「Run workflow」
 
 permissions:
@@ -16,7 +17,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 100
+    timeout-minutes: 45
     steps:
       - name: 取得程式碼
         uses: actions/checkout@v4
@@ -29,7 +30,7 @@ jobs:
       - name: 抓取標案資料
         env:
           PCC_API_TOKEN: ${{ secrets.PCC_API_TOKEN }}
-        timeout-minutes: 85
+        timeout-minutes: 35
         run: python scripts/fetch_tenders.py
         # 腳本每抓完一個關鍵字就會存檔，而且只新增、不刪除，
         # 所以就算這一步中途失敗或逾時，已抓到的資料仍可安全保存（見下一步的 if: always()）
